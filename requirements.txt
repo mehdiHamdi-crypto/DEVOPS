@@ -4,7 +4,7 @@ Flask-Login==0.6.3
 Flask-WTF==1.2.2
 prometheus-client==0.23.1
 gunicorn==23.0.0
-psycopg2-binary==2.9.11
+psycopg2-binary==2.9.13
 Flask-Migrate==4.1.0
 redis==5.2.1
 SQLAlchemy==2.0.50
