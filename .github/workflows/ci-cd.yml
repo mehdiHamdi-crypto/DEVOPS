@@ -109,7 +109,7 @@ jobs:
           curl -fs http://127.0.0.1:5000/health
           curl -fs http://127.0.0.1:5000/metrics | grep taskflow_http_requetes_total
       - name: Scan de vulnérabilités Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: taskflow:ci
           severity: HIGH,CRITICAL
