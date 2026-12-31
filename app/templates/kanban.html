@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}{{ projet.nom }} - TaskFlow{% endblock %}
+{% block contenu %}
+{{ m.entete_projet(projet, onglet, role) }}
+{% set ecriture = role != 'lecteur' %}
+{% if ecriture %}
+<details class="carte"><summary>+ Nouvelle tâche</summary>
+<form method="post" action="{{ url_for('projets.nouvelle_tache', projet_id=projet.id) }}">{{ m.csrf() }}
+  <label>Titre<input name="titre" required maxlength="160"></label>
+  <label>Description<textarea name="description" rows="2"></textarea></label>
+  <div class="champs">
+    <label>Priorité<select name="priorite">{% for v, l in libelles_priorite.items() %}<option value="{{ v }}" {{ 'selected' if v=='moyenne' }}>{{ l }}</option>{% endfor %}</select></label>
+    <label>Échéance<input type="date" name="echeance"></label>
+    <label>Assignée à<select name="assigne_id"><option value="">Personne</option>{% for u in membres %}<option value="{{ u.id }}">{{ u.nom }}</option>{% endfor %}</select></label>
+    <label>Sprint<select name="sprint_id"><option value="">Aucun</option>{% for s in projet.sprints %}<option value="{{ s.id }}">{{ s.nom }}</option>{% endfor %}</select></label>
+    <label>Estimation (heures)<input type="number" name="estimation_h" min="0" max="1000" step="0.5"></label>
+  </div>
+  <button type="submit">Ajouter la tâche</button>
+</form></details><br>
+{% endif %}
+{{ m.filtres_taches(projet, filtres, membres, libelles_statut, libelles_priorite) }}
+<section class="kanban" {% if ecriture and not (filtres.values()|select|list) %}data-kanban{% endif %}>
+{% for valeur, libelle in libelles_statut.items() %}
+  {% set colonne = taches|selectattr('statut', 'equalto', valeur)|list %}
+  <div class="colonne" data-statut="{{ valeur }}">
+    <h2>{{ libelle }} <span class="badge compteur">{{ colonne|length }}</span></h2>
+    <div class="pile">
+    {% for t in colonne %}
+      <article class="carte-tache {{ t.priorite }}" data-id="{{ t.id }}" {% if ecriture and not (filtres.values()|select|list) %}draggable="true"{% endif %}>
+        {% for e in t.etiquettes %}<span class="etiquette" style="background: {{ e.couleur }}">{{ e.nom }}</span> {% endfor %}
+        <h3><a href="{{ url_for('taches.detail', tache_id=t.id) }}">{{ t.titre }}</a></h3>
+        <div class="meta">
+          <span>Priorité {{ t.libelle_priorite|lower }}</span>
+          {% if t.bloquee %}<span class="badge retard">Bloquée</span>{% endif %}
+          {% if t.echeance %}<span class="{{ 'retard' if t.en_retard }}">{{ 'En retard, ' if t.en_retard }}{{ t.echeance.strftime('%d/%m') }}</span>{% endif %}
+          {% if t.sous_taches %}<span>Sous-tâches {{ t.sous_taches|selectattr('faite')|list|length }}/{{ t.sous_taches|length }}</span>{% endif %}
+          {% if t.commentaires %}<span>Commentaires {{ t.commentaires|length }}</span>{% endif %}
+          {% if t.pieces_jointes %}<span>Fichiers {{ t.pieces_jointes|length }}</span>{% endif %}
+          {% if t.assigne %}{{ m.avatar(t.assigne, true) }}{% endif %}
+        </div>
+        {% if ecriture %}
+        <form method="post" action="{{ url_for('taches.statut', tache_id=t.id) }}">{{ m.csrf() }}
+          <select name="statut" data-envoi-auto aria-label="Changer le statut">{% for v, l in libelles_statut.items() %}<option value="{{ v }}" {{ 'selected' if t.statut==v }}>{{ l }}</option>{% endfor %}</select>
+        </form>{% endif %}
+      </article>
+    {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+</section>
+{% endblock %}

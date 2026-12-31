@@ -1,0 +1,21 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/mehdihamdi-crypto/taskflow
+  tag: latest
+  pullPolicy: Always
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30500
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 256Mi}
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+env:
+  DONNEES_DEMO: "false"
+# Secret Kubernetes contenant SECRET_KEY et DATABASE_URL
+existingSecret: taskflow-secret

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}{{ projet.nom }}, sprints{% endblock %}
+{% block contenu %}
+{{ m.entete_projet(projet, onglet, role) }}
+{% set ecriture = role != 'lecteur' %}
+<div class="grille g2">
+<div>
+  {% if choisi %}
+  <section class="carte"><h2>Burndown : {{ choisi.nom }} <span class="badge {{ choisi.statut }}">{{ choisi.libelle_statut }}</span></h2>
+    <p class="doux">{{ choisi.objectif }}, du {{ choisi.debut.strftime('%d/%m') }} au {{ choisi.fin.strftime('%d/%m/%Y') }}</p>
+    {% set n = courbe.jours|length %}{% set pas = 420 / ([n - 1, 1]|max) %}{% set maxi = [courbe.total, 1]|max %}
+    <svg class="graphique" viewBox="0 0 480 220" role="img" aria-label="Tâches restantes par jour">
+      <line class="axe" x1="40" y1="180" x2="460" y2="180"/><line class="axe" x1="40" y1="20" x2="40" y2="180"/>
+      <text x="30" y="24" text-anchor="end">{{ courbe.total }}</text><text x="30" y="184" text-anchor="end">0</text>
+      <polyline class="ideal" points="{% for v in courbe.ideal %}{{ 40 + loop.index0 * pas }},{{ 180 - 160 * v / maxi }} {% endfor %}"/>
+      <polyline class="reel" points="{% for v in courbe.reel %}{{ 40 + loop.index0 * pas }},{{ 180 - 160 * v / maxi }} {% endfor %}"/>
+      {% for v in courbe.reel %}<circle class="point" cx="{{ 40 + loop.index0 * pas }}" cy="{{ 180 - 160 * v / maxi }}" r="3"><title>{{ courbe.jours[loop.index0].strftime('%d/%m') }} : {{ v }} restante(s)</title></circle>{% endfor %}
+      <text x="40" y="200">{{ choisi.debut.strftime('%d/%m') }}</text><text x="460" y="200" text-anchor="end">{{ choisi.fin.strftime('%d/%m') }}</text>
+    </svg>
+    <small>Ligne pleine : tâches restantes. Pointillés : rythme idéal.</small>
+  </section>
+  <section class="carte"><h2>Tâches du sprint</h2><ul class="liste">
+    {% for t in choisi.taches %}<li><a href="{{ url_for('taches.detail', tache_id=t.id) }}">{{ t.titre }}</a><span class="fin"><span class="badge {{ t.statut }}">{{ t.libelle_statut }}</span></span></li>
+    {% else %}<li class="doux">Ajoutez des tâches depuis leur fiche.</li>{% endfor %}</ul></section>
+  {% else %}<section class="carte"><p class="doux">Aucun sprint. Créez le premier pour suivre le burndown.</p></section>{% endif %}
+</div>
+<div>
+  <section class="carte"><h2>Tous les sprints</h2><ul class="liste">
+    {% for s in projet.sprints %}<li><div><a href="{{ url_for('sprints.liste', projet_id=projet.id, sprint=s.id) }}">{{ s.nom }}</a><br><small>{{ s.avancement }} %, {{ s.taches|length }} tâche(s)</small></div>
+      {% if ecriture %}<div class="fin en-ligne">
+        <form method="post" action="{{ url_for('sprints.statut', sprint_id=s.id) }}">{{ m.csrf() }}
+          <select name="statut" data-envoi-auto aria-label="Statut du sprint">{% for v, l in [('planifie','Planifié'),('actif','En cours'),('termine','Terminé')] %}<option value="{{ v }}" {{ 'selected' if s.statut==v }}>{{ l }}</option>{% endfor %}</select></form>
+        <form method="post" action="{{ url_for('sprints.supprimer', sprint_id=s.id) }}" data-confirmer="Supprimer ce sprint ?">{{ m.csrf() }}<button class="lien" type="submit">✕</button></form></div>{% endif %}</li>
+    {% else %}<li class="doux">Aucun.</li>{% endfor %}</ul></section>
+  {% if ecriture %}<section class="carte"><h2>Nouveau sprint</h2>
+    <form method="post" action="{{ url_for('sprints.creer', projet_id=projet.id) }}">{{ m.csrf() }}
+      <label>Nom<input name="nom" required maxlength="80" value="Sprint {{ projet.sprints|length + 1 }}"></label>
+      <label>Objectif<input name="objectif" maxlength="255"></label>
+      <div class="champs"><label>Début<input type="date" name="debut" required value="{{ aujourd_hui }}"></label>
+      <label>Fin<input type="date" name="fin" required value="{{ dans_deux_semaines }}"></label></div>
+      <button type="submit">Créer le sprint</button></form></section>{% endif %}
+</div>
+</div>
+{% endblock %}

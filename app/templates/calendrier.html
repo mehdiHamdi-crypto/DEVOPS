@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Calendrier - TaskFlow{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>{{ nom_mois }} {{ annee }}</h1>
+  <div class="en-ligne"><a class="bouton secondaire" href="{{ url_for('tableau.calendrier', annee=precedent[0], mois=precedent[1]) }}">Précédent</a>
+  <a class="bouton secondaire" href="{{ url_for('tableau.calendrier') }}">Aujourd'hui</a>
+  <a class="bouton secondaire" href="{{ url_for('tableau.calendrier', annee=suivant[0], mois=suivant[1]) }}">Suivant</a></div></div>
+<div class="calendrier">
+  {% for nom in ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] %}<div class="jour entete">{{ nom }}</div>{% endfor %}
+  {% for _ in range(decalage) %}<div class="jour hors"></div>{% endfor %}
+  {% for jour in range(1, jours+1) %}
+    <div class="jour {{ 'aujourdhui' if aujourd_hui.year==annee and aujourd_hui.month==mois and aujourd_hui.day==jour }}"><strong>{{ jour }}</strong>
+      {% for t in par_jour.get(jour, []) %}<a class="evenement {{ t.priorite }} {{ t.statut }}" href="{{ url_for('taches.detail', tache_id=t.id) }}" title="{{ t.titre }}">{{ t.titre }}</a>{% endfor %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

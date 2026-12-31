@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}Administration - TaskFlow{% endblock %}
+{% block contenu %}
+<h1>Administration</h1><br>
+<section class="grille g3">
+  {% for nom, valeur in totaux.items() %}<article class="carte indicateur"><small>{{ nom|capitalize }}</small><strong>{{ valeur }}</strong></article>{% endfor %}
+</section>
+<div class="carte table-defilante"><table>
+<tr><th>Utilisateur</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Actions</th></tr>
+{% for u in utilisateurs %}<tr><td>{{ m.avatar(u, true) }} {{ u.nom }}</td><td>{{ u.email }}</td>
+  <td><span class="badge">{{ 'admin' if u.est_admin else 'membre' }}</span></td>
+  <td><span class="badge {{ 'termine' if u.actif else 'inactif' }}">{{ 'actif' if u.actif else 'désactivé' }}</span></td>
+  <td>{% if u.id != current_user.id %}<div class="en-ligne">
+    <form method="post" action="{{ url_for('admin.basculer_actif', utilisateur_id=u.id) }}" data-confirmer="Confirmer ?">{{ m.csrf() }}<button class="lien" type="submit">{{ 'Désactiver' if u.actif else 'Réactiver' }}</button></form>
+    <form method="post" action="{{ url_for('admin.basculer_admin', utilisateur_id=u.id) }}" data-confirmer="Changer le rôle ?">{{ m.csrf() }}<button class="lien" type="submit">{{ 'Retirer admin' if u.est_admin else 'Rendre admin' }}</button></form></div>{% else %}<small>vous</small>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

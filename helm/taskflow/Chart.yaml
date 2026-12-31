@@ -1,0 +1,9 @@
+apiVersion: v2
+name: taskflow
+description: Application de gestion des tâches avec déploiement automatisé
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Mehdi Hamdi
+  - name: Amine Kerroumi

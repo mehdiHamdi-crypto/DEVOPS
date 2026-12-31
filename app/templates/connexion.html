@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Connexion - TaskFlow{% endblock %}
+{% block contenu %}
+<section class="carte etroit"><h1>Connexion</h1><br>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
+  <label>Mot de passe<input type="password" name="mot_de_passe" required autocomplete="current-password"></label>
+  <button type="submit">Se connecter</button>
+</form>
+<p><a href="{{ url_for('auth.mot_de_passe_oublie') }}">Mot de passe oublié ?</a></p></section>
+{% endblock %}

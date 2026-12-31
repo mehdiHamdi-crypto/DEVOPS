@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}Tableau de bord - TaskFlow{% endblock %}
+{% block contenu %}
+<div class="dashboard">
+  <div class="entete-page dashboard-entete">
+    <div><p class="sur-titre">ESPACE DE TRAVAIL · {{ aujourd_hui.strftime('%d/%m/%Y') }}</p>
+      <h1>Bonjour {{ current_user.nom.split()[0] }}</h1>
+      <span class="doux">Votre activité et vos projets en un coup d’œil.</span></div>
+    <a class="bouton" href="{{ url_for('projets.nouveau') }}">+ Nouveau projet</a>
+  </div>
+  <section class="indicateurs" aria-label="Indicateurs des projets">
+    <article><small>Projets actifs</small><strong>{{ stats.projets }}</strong><span>Espaces de travail</span></article>
+    <article><small>Tâches</small><strong>{{ stats.taches }}</strong><span>{{ stats.a_faire }} à faire</span></article>
+    <article><small>En cours</small><strong>{{ stats.en_cours }}</strong><span>{{ stats.echeance_proche }} échéance(s) proche(s)</span></article>
+    <article><small>Avancement</small><strong>{{ stats.avancement }} %</strong><span>{{ stats.terminees }} terminée(s)</span></article>
+    <article class="{{ 'indicateur-alerte' if stats.en_retard }}"><small>En retard</small><strong>{{ stats.en_retard }}</strong><span>À suivre</span></article>
+  </section>
+  <section class="carte repartition">
+    <h2>Répartition des tâches</h2>
+    <div class="barre-repartition" role="img" aria-label="{{ stats.a_faire }} à faire, {{ stats.en_cours }} en cours, {{ stats.terminees }} terminées">
+      {% for valeur, classe in [(stats.a_faire,'a-faire'),(stats.en_cours,'en-cours'),(stats.terminees,'terminees')] %}
+        <span class="{{ classe }}" style="width: {{ 100 * valeur / stats.taches if stats.taches else 0 }}%"></span>
+      {% endfor %}
+    </div>
+    <div class="legende-repartition">
+      <span><i class="a-faire"></i> À faire · {{ stats.a_faire }}</span>
+      <span><i class="en-cours"></i> En cours · {{ stats.en_cours }}</span>
+      <span><i class="terminees"></i> Terminées · {{ stats.terminees }}</span>
+    </div>
+  </section>
+  <div class="grille g2">
+    <section class="carte"><h2>Mes prochaines tâches</h2>
+      <ul class="liste">
+      {% for t in mes_taches %}
+        <li><span class="pastille" style="background: {{ t.projet.couleur }}"></span>
+          <div><a href="{{ url_for('taches.detail', tache_id=t.id) }}">{{ t.titre }}</a><br><small>{{ t.projet.nom }}</small></div>
+          <div class="fin"><span class="badge {{ t.priorite }}">{{ t.libelle_priorite }}</span>
+            {% if t.echeance %}<br><small class="{{ 'badge retard' if t.en_retard }}">{{ t.echeance.strftime('%d/%m/%Y') }}</small>{% endif %}</div></li>
+      {% else %}<li class="doux">Aucune tâche ouverte assignée.</li>{% endfor %}
+      </ul>
+    </section>
+    <section class="carte"><h2>Activité récente</h2>{{ m.activites(activites) }}</section>
+  </div>
+  <div class="grille g2">
+    <section class="carte"><h2>Tâches terminées par semaine</h2>{{ m.histogramme(semaines) }}</section>
+    <section class="carte"><h2>Mes projets</h2>
+      {% for p in projets %}
+        <div class="projet-resume">
+          <div><a href="{{ url_for('projets.kanban', projet_id=p.id) }}">{{ p.nom }}</a><small>{{ p.avancement }} %</small></div>
+          <div class="progression"><span style="width: {{ p.avancement }}%; background: {{ p.couleur }}"></span></div>
+        </div>
+      {% else %}<p class="doux">Aucun projet pour le moment.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Nouveau projet - TaskFlow{% endblock %}
+{% block contenu %}
+<section class="carte etroit"><h1>Nouveau projet</h1><br>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nom<input name="nom" required maxlength="120"></label>
+  <label>Description<textarea name="description" rows="3"></textarea></label>
+  <label>Couleur<input type="color" name="couleur" value="#4F46E5"></label>
+  <button type="submit">Créer le projet</button>
+</form></section>
+{% endblock %}

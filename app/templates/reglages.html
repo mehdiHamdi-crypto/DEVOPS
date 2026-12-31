@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}{{ projet.nom }}, réglages{% endblock %}
+{% block contenu %}
+{{ m.entete_projet(projet, onglet, role) }}
+<div class="moyen">
+<section class="carte"><h2>Informations</h2>
+  <form method="post">{{ m.csrf() }}
+    <label>Nom<input name="nom" value="{{ projet.nom }}" required maxlength="120"></label>
+    <label>Description<textarea name="description" rows="3">{{ projet.description }}</textarea></label>
+    <label>Couleur<input type="color" name="couleur" value="{{ projet.couleur }}"></label>
+    <button type="submit">Enregistrer</button></form></section>
+<section class="carte"><h2>{{ 'Restaurer' if projet.archive else 'Archiver' }}</h2><p class="doux">Un projet archivé disparaît des vues sans perdre ses données.</p>
+  <form method="post" action="{{ url_for('projets.archiver', projet_id=projet.id) }}">{{ m.csrf() }}<button class="secondaire" type="submit">{{ 'Restaurer' if projet.archive else 'Archiver' }} le projet</button></form></section>
+<section class="carte"><h2>Supprimer</h2><p class="doux">Action définitive. Tapez « {{ projet.nom }} » pour confirmer.</p>
+  <form class="en-ligne" method="post" action="{{ url_for('projets.supprimer', projet_id=projet.id) }}" data-confirmer="Supprimer définitivement ce projet ?">{{ m.csrf() }}
+    <input name="confirmation" required aria-label="Nom du projet"><button class="danger" type="submit">Supprimer le projet</button></form></section>
+</div>
+{% endblock %}

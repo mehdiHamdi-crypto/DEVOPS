@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}{{ tache.titre }} - TaskFlow{% endblock %}
+{% block contenu %}
+{% set ecriture = role != 'lecteur' %}
+<p><a href="{{ url_for('projets.kanban', projet_id=projet.id) }}">Retour à {{ projet.nom }}</a></p>
+<div class="entete-page"><div><h1>{{ tache.titre }}</h1>
+  <span class="badge {{ tache.statut }}">{{ tache.libelle_statut }}</span>
+  <span class="badge {{ tache.priorite }}">{{ tache.libelle_priorite }}</span>
+  {% if tache.en_retard %}<span class="badge retard">En retard</span>{% endif %}
+  {% if tache.bloquee %}<span class="badge retard">Bloquée</span>{% endif %}
+  {% for e in tache.etiquettes %}<span class="etiquette" style="background: {{ e.couleur }}">{{ e.nom }}</span> {% endfor %}</div>
+  {% if ecriture %}<form method="post" action="{{ url_for('taches.statut', tache_id=tache.id) }}">{{ m.csrf() }}
+    <select name="statut" data-envoi-auto aria-label="Statut">{% for v, l in libelles_statut.items() %}<option value="{{ v }}" {{ 'selected' if tache.statut==v }}>{{ l }}</option>{% endfor %}</select></form>{% endif %}
+</div>
+<div class="grille g2">
+<div>
+  <section class="carte"><h2>Détails</h2>
+  {% if ecriture %}
+  <form method="post" action="{{ url_for('taches.modifier', tache_id=tache.id) }}">{{ m.csrf() }}
+    <label>Titre<input name="titre" value="{{ tache.titre }}" required maxlength="160"></label>
+    <label>Description<textarea name="description" rows="4">{{ tache.description }}</textarea></label>
+    <div class="champs">
+      <label>Priorité<select name="priorite">{% for v, l in libelles_priorite.items() %}<option value="{{ v }}" {{ 'selected' if tache.priorite==v }}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Échéance<input type="date" name="echeance" value="{{ tache.echeance or '' }}"></label>
+      <label>Assignée à<select name="assigne_id"><option value="">Personne</option>{% for u in membres %}<option value="{{ u.id }}" {{ 'selected' if tache.assigne_id==u.id }}>{{ u.nom }}</option>{% endfor %}</select></label>
+      <label>Sprint<select name="sprint_id"><option value="">Aucun</option>{% for s in projet.sprints %}<option value="{{ s.id }}" {{ 'selected' if tache.sprint_id==s.id }}>{{ s.nom }}</option>{% endfor %}</select></label>
+      <label>Estimation (heures)<input type="number" name="estimation_h" min="0" max="1000" step="any" value="{{ tache.estimation_h if tache.estimation_h is not none else '' }}"></label>
+    </div>
+    <button type="submit">Enregistrer</button>
+  </form>
+  {% else %}<p>{{ tache.description or 'Sans description.' }}</p>{% endif %}
+  </section>
+  <section class="carte"><h2>Commentaires ({{ tache.commentaires|length }})</h2>
+    <ul class="liste">{% for c in tache.commentaires %}<li>{{ m.avatar(c.auteur, true) }}<div><strong>{{ c.auteur.nom }}</strong> <small>{{ c.cree_le.strftime('%d/%m %H:%M') }}</small><br>{{ c.texte }}</div></li>{% endfor %}</ul>
+    {% if ecriture %}<form class="en-ligne" method="post" action="{{ url_for('taches.commenter', tache_id=tache.id) }}">{{ m.csrf() }}
+      <input name="texte" placeholder="Ajouter un commentaire" required maxlength="2000"><button type="submit">Commenter</button></form>{% endif %}
+  </section>
+</div>
+<div>
+  <section class="carte"><h2>Sous-tâches ({{ tache.sous_taches|selectattr('faite')|list|length }}/{{ tache.sous_taches|length }})</h2>
+    <ul class="liste">{% for s in tache.sous_taches %}<li>
+      {% if ecriture %}<form method="post" action="{{ url_for('taches.basculer_sous_tache', sous_tache_id=s.id) }}">{{ m.csrf() }}<button class="lien" type="submit" aria-label="Basculer">{{ '☑' if s.faite else '☐' }}</button></form>{% else %}{{ '☑' if s.faite else '☐' }}{% endif %}
+      <span class="{{ 'faite' if s.faite }}">{{ s.titre }}</span></li>{% endfor %}</ul>
+    {% if ecriture %}<form class="en-ligne" method="post" action="{{ url_for('taches.ajouter_sous_tache', tache_id=tache.id) }}">{{ m.csrf() }}
+      <input name="titre" placeholder="Nouvelle sous-tâche" required><button type="submit">Ajouter</button></form>{% endif %}
+  </section>
+  <section class="carte"><h2>Temps passé : {{ tache.temps_passe_h }} h{% if tache.estimation_h %} sur {{ tache.estimation_h }} h{% endif %}</h2>
+    {% if tache.estimation_h %}<div class="progression"><span style="width: {{ [100, 100 * tache.temps_passe_h / tache.estimation_h]|min }}%"></span></div>{% endif %}
+    <ul class="liste">{% for s in tache.saisies %}<li>{{ m.avatar(s.utilisateur, true) }}<span>{{ s.note or 'Travail' }}</span><span class="fin">{{ s.minutes }} min<br><small>{{ s.jour.strftime('%d/%m') }}</small></span></li>{% endfor %}</ul>
+    {% if ecriture %}<form class="en-ligne" method="post" action="{{ url_for('taches.saisir_temps', tache_id=tache.id) }}">{{ m.csrf() }}
+      <input type="number" name="minutes" min="1" max="1440" placeholder="Minutes" required><input name="note" placeholder="Note" maxlength="160"><button type="submit">Saisir</button></form>{% endif %}
+  </section>
+  <section class="carte"><h2>Fichiers joints</h2>
+    <ul class="liste">{% for f in tache.pieces_jointes %}<li><a href="{{ url_for('taches.telecharger', fichier_id=f.id) }}">{{ f.nom }}</a><small>{{ (f.taille / 1024)|round(1) }} Ko</small>
+      {% if ecriture %}<form class="fin" method="post" action="{{ url_for('taches.supprimer_fichier', fichier_id=f.id) }}" data-confirmer="Supprimer ce fichier ?">{{ m.csrf() }}<button class="lien" type="submit">Retirer</button></form>{% endif %}</li>{% else %}<li class="doux">Aucun fichier.</li>{% endfor %}</ul>
+    {% if ecriture %}<form class="en-ligne" method="post" enctype="multipart/form-data" action="{{ url_for('taches.joindre', tache_id=tache.id) }}">{{ m.csrf() }}
+      <input type="file" name="fichier" required><button type="submit">Joindre</button></form><small>2 Mo maximum.</small>{% endif %}
+  </section>
+  <section class="carte"><h2>Bloquée par</h2>
+    <ul class="liste">{% for b in tache.bloquantes %}<li><a href="{{ url_for('taches.detail', tache_id=b.id) }}">{{ b.titre }}</a><span class="badge {{ b.statut }}">{{ b.libelle_statut }}</span>
+      {% if ecriture %}<form class="fin" method="post" action="{{ url_for('taches.retirer_blocage', tache_id=tache.id, bloquante_id=b.id) }}">{{ m.csrf() }}<button class="lien" type="submit">Retirer</button></form>{% endif %}</li>{% else %}<li class="doux">Aucune dépendance.</li>{% endfor %}</ul>
+    {% if ecriture and candidates %}<form class="en-ligne" method="post" action="{{ url_for('taches.ajouter_blocage', tache_id=tache.id) }}">{{ m.csrf() }}
+      <select name="bloquante_id" aria-label="Tâche bloquante">{% for c in candidates %}<option value="{{ c.id }}">{{ c.titre }}</option>{% endfor %}</select><button type="submit">Ajouter</button></form>{% endif %}
+  </section>
+  {% if ecriture %}<section class="carte">
+    {% if projet.etiquettes %}<h2>Étiquettes</h2><div class="en-ligne">{% for e in projet.etiquettes %}
+      <form method="post" action="{{ url_for('taches.basculer_etiquette', tache_id=tache.id, etiquette_id=e.id) }}">{{ m.csrf() }}<button type="submit" class="{{ '' if e in tache.etiquettes else 'secondaire' }}">{{ e.nom }}</button></form>{% endfor %}</div><br>{% endif %}
+    <form method="post" action="{{ url_for('taches.supprimer', tache_id=tache.id) }}" data-confirmer="Supprimer définitivement cette tâche ?">{{ m.csrf() }}<button class="danger" type="submit">Supprimer la tâche</button></form>
+  </section>{% endif %}
+</div>
+</div>
+{% endblock %}

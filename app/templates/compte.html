@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}Mon compte - TaskFlow{% endblock %}
+{% block contenu %}
+<h1>Mon compte</h1><br>
+<div class="grille g2">
+<div>
+<section class="carte"><h2>Profil</h2><form method="post" action="{{ url_for('compte.modifier') }}">{{ m.csrf() }}
+  <label>Nom<input name="nom" value="{{ current_user.nom }}" required maxlength="80"></label>
+  <label>Poste<input name="poste" value="{{ current_user.poste or '' }}" maxlength="80"></label>
+  <p class="doux">{{ current_user.email }}</p><button type="submit">Enregistrer</button></form></section>
+<section class="carte"><h2>Jetons d'API</h2>
+  {% if jeton %}<p class="message succes">Copiez ce jeton maintenant, il ne sera plus affiché :<br><code>{{ jeton }}</code></p>{% endif %}
+  <ul class="liste">{% for j in current_user.jetons_api %}<li><div>{{ j.nom }}<br><small>Dernier usage : {{ j.dernier_usage.strftime('%d/%m/%Y %H:%M') if j.dernier_usage else 'jamais' }}</small></div>
+    <form class="fin" method="post" action="{{ url_for('compte.revoquer', jeton_id=j.id) }}" data-confirmer="Révoquer ce jeton ?">{{ m.csrf() }}<button class="lien" type="submit">Révoquer</button></form></li>{% else %}<li class="doux">Aucun jeton.</li>{% endfor %}</ul>
+  <form class="en-ligne" method="post" action="{{ url_for('compte.creer_jeton_page') }}">{{ m.csrf() }}<input name="nom" placeholder="Nom du jeton" required maxlength="80"><button type="submit">Générer</button></form></section>
+</div>
+<section class="carte"><h2>Mot de passe</h2><form method="post" action="{{ url_for('compte.mot_de_passe') }}">{{ m.csrf() }}
+  <label>Mot de passe actuel<input type="password" name="actuel" required autocomplete="current-password"></label>
+  <label>Nouveau mot de passe<input type="password" name="nouveau" minlength="8" required autocomplete="new-password"></label>
+  <button type="submit">Modifier</button></form></section>
+</div>
+{% endblock %}

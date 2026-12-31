@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}{{ projet.nom }}, équipe{% endblock %}
+{% block contenu %}
+{{ m.entete_projet(projet, onglet, role) }}
+<div class="grille g2">
+<section class="carte"><h2>Équipe</h2>
+  <ul class="liste">
+    <li>{{ m.avatar(projet.proprietaire) }}<div><strong>{{ projet.proprietaire.nom }}</strong><br><small>{{ projet.proprietaire.poste }}</small></div><span class="fin badge">propriétaire</span></li>
+    {% for mb in projet.membres %}<li>{{ m.avatar(mb.utilisateur) }}<div><strong>{{ mb.utilisateur.nom }}</strong><br><small>{{ mb.utilisateur.poste }}</small></div>
+      <div class="fin en-ligne"><span class="badge">{{ mb.role }}</span>
+      {% if role == 'proprietaire' %}<form method="post" action="{{ url_for('projets.retirer_membre', projet_id=projet.id, membre_id=mb.id) }}" data-confirmer="Retirer ce membre ?">{{ m.csrf() }}<button class="lien" type="submit">Retirer</button></form>{% endif %}</div></li>{% endfor %}
+  </ul>
+  {% if role == 'proprietaire' %}<br><form class="en-ligne" method="post" action="{{ url_for('projets.ajouter_membre', projet_id=projet.id) }}">{{ m.csrf() }}
+    <input type="email" name="email" placeholder="E-mail du membre" required>
+    <select name="role" aria-label="Rôle"><option value="editeur">Éditeur</option><option value="lecteur">Lecteur</option></select>
+    <button type="submit">Inviter</button></form>{% endif %}
+</section>
+<section class="carte"><h2>Étiquettes</h2>
+  <p>{% for e in projet.etiquettes %}<span class="etiquette" style="background: {{ e.couleur }}">{{ e.nom }}</span> {% else %}<span class="doux">Aucune étiquette.</span>{% endfor %}</p>
+  {% if role != 'lecteur' %}<form class="en-ligne" method="post" action="{{ url_for('projets.creer_etiquette', projet_id=projet.id) }}">{{ m.csrf() }}
+    <input name="nom" placeholder="Nom" required maxlength="40"><input type="color" name="couleur" value="#4F46E5" aria-label="Couleur"><button type="submit">Créer</button></form>{% endif %}
+</section>
+</div>
+{% endblock %}

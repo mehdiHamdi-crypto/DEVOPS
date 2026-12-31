@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}Nouveau mot de passe - TaskFlow{% endblock %}
+{% block contenu %}
+<section class="carte etroit"><h1>Nouveau mot de passe</h1><br>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Mot de passe<input type="password" name="mot_de_passe" minlength="8" required></label>
+  <button type="submit">Enregistrer</button>
+</form></section>
+{% endblock %}

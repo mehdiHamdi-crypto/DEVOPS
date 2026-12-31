@@ -1,0 +1,12 @@
+.venv
+.git
+.github
+__pycache__
+*.pyc
+instance
+*.db
+tests
+k8s
+monitoring
+docs
+.env

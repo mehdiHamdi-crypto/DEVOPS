@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}{{ projet.nom }}, liste{% endblock %}
+{% block contenu %}
+{{ m.entete_projet(projet, onglet, role) }}
+{{ m.filtres_taches(projet, filtres, membres, libelles_statut, libelles_priorite) }}
+<div class="carte table-defilante"><table>
+<tr><th>Tâche</th><th>Statut</th><th>Priorité</th><th>Assignée à</th><th>Échéance</th><th>Temps (passé / estimé)</th></tr>
+{% for t in taches %}
+<tr><td><a href="{{ url_for('taches.detail', tache_id=t.id) }}">{{ t.titre }}</a></td>
+  <td><span class="badge {{ t.statut }}">{{ t.libelle_statut }}</span></td>
+  <td><span class="badge {{ t.priorite }}">{{ t.libelle_priorite }}</span></td>
+  <td>{{ t.assigne.nom if t.assigne else '—' }}</td>
+  <td>{% if t.echeance %}<span class="{{ 'badge retard' if t.en_retard }}">{{ t.echeance.strftime('%d/%m/%Y') }}</span>{% else %}—{% endif %}</td>
+  <td>{{ t.temps_passe_h }} h / {{ t.estimation_h if t.estimation_h is not none else '—' }} h</td></tr>
+{% else %}<tr><td colspan="6" class="doux">Aucune tâche.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

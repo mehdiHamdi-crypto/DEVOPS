@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}Projets - TaskFlow{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>{{ 'Projets archivés' if archives else 'Projets' }}</h1>
+  <div class="en-ligne"><a class="bouton secondaire" href="{{ url_for('projets.liste', archives=None if archives else 1) }}">{{ 'Projets actifs' if archives else 'Voir les archives' }}</a>
+  <a class="bouton" href="{{ url_for('projets.nouveau') }}">+ Nouveau projet</a></div></div>
+<section class="grille g3">
+{% for p in projets %}
+  <article class="carte projet-carte" style="border-top-color: {{ p.couleur }}">
+    <h2><a href="{{ url_for('projets.kanban', projet_id=p.id) }}">{{ p.nom }}</a></h2>
+    <p class="doux">{{ p.description or 'Sans description' }}</p>
+    <div class="progression"><span style="width: {{ p.avancement }}%"></span></div>
+    <div class="meta">{{ p.avancement }} %, {{ p.taches|length }} tâche(s), {{ p.membres|length + 1 }} membre(s){{ m.avatar(p.proprietaire, true) }}</div>
+  </article>
+{% else %}<p class="doux">Aucun projet ici.</p>{% endfor %}
+</section>
+{% endblock %}

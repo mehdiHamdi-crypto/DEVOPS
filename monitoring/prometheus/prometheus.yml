@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - regles.yml
+
+scrape_configs:
+  - job_name: taskflow
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["app:5000"]
+        labels:
+          service: application
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

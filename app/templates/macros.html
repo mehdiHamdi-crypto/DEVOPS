@@ -1,0 +1,59 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro avatar(u, petit=false) %}<span class="avatar {{ 'petit' if petit }}" title="{{ u.nom }}">{{ u.initiales }}</span>{% endmacro %}
+
+{% macro entete_projet(projet, onglet, role) %}
+<div class="entete-page">
+  <div><h1><span class="pastille" style="background: {{ projet.couleur }}; display:inline-block"></span> {{ projet.nom }}</h1>
+    <span class="doux">{{ projet.description }}</span></div>
+  <div style="min-width:180px"><strong data-avancement-texte>{{ projet.avancement }} %</strong> <small>terminé</small>
+    <div class="progression"><span data-avancement style="width: {{ projet.avancement }}%"></span></div></div>
+</div>
+{% if projet.archive %}<p class="message">Ce projet est archivé.</p>{% endif %}
+<nav class="onglets" aria-label="Sections du projet">
+  <a class="{{ 'actif' if onglet=='kanban' }}" href="{{ url_for('projets.kanban', projet_id=projet.id) }}">Kanban</a>
+  <a class="{{ 'actif' if onglet=='liste' }}" href="{{ url_for('projets.vue_liste', projet_id=projet.id) }}">Liste</a>
+  <a class="{{ 'actif' if onglet=='sprints' }}" href="{{ url_for('sprints.liste', projet_id=projet.id) }}">Sprints</a>
+  <a class="{{ 'actif' if onglet=='equipe' }}" href="{{ url_for('projets.equipe', projet_id=projet.id) }}">Équipe et étiquettes</a>
+  {% if role == 'proprietaire' %}<a class="{{ 'actif' if onglet=='reglages' }}" href="{{ url_for('projets.reglages', projet_id=projet.id) }}">Réglages</a>{% endif %}
+</nav>
+{% endmacro %}
+
+{% macro filtres_taches(projet, filtres, membres, libelles_statut, libelles_priorite) %}
+<form class="filtres" method="get">
+  <input name="q" value="{{ filtres.q }}" placeholder="Filtrer par titre" aria-label="Titre">
+  <select name="statut" aria-label="Statut"><option value="">Tous les statuts</option>
+    {% for v, l in libelles_statut.items() %}<option value="{{ v }}" {{ 'selected' if filtres.statut==v }}>{{ l }}</option>{% endfor %}</select>
+  <select name="priorite" aria-label="Priorité"><option value="">Toutes priorités</option>
+    {% for v, l in libelles_priorite.items() %}<option value="{{ v }}" {{ 'selected' if filtres.priorite==v }}>{{ l }}</option>{% endfor %}</select>
+  <select name="assigne" aria-label="Assignée à"><option value="">Toute l'équipe</option>
+    {% for u in membres %}<option value="{{ u.id }}" {{ 'selected' if filtres.assigne==u.id|string }}>{{ u.nom }}</option>{% endfor %}</select>
+  <select name="sprint" aria-label="Sprint"><option value="">Tous les sprints</option>
+    {% for s in projet.sprints %}<option value="{{ s.id }}" {{ 'selected' if filtres.sprint==s.id|string }}>{{ s.nom }}</option>{% endfor %}</select>
+  <button type="submit" class="secondaire">Filtrer</button>
+</form>
+{% endmacro %}
+
+{% macro histogramme(donnees) %}
+{% set maxi = [donnees|map(attribute='valeur')|max, 1]|max %}
+<svg class="graphique" viewBox="0 0 480 180" role="img" aria-label="Tâches terminées par semaine">
+  <line class="axe" x1="0" y1="150" x2="480" y2="150"/>
+  {% for d in donnees %}
+    {% set h = 120 * d.valeur / maxi %}
+    <rect class="colonne-g" x="{{ loop.index0 * 60 + 14 }}" y="{{ 150 - h }}" width="32" height="{{ h }}" rx="4"><title>Semaine du {{ d.libelle }} : {{ d.valeur }}</title></rect>
+    <text x="{{ loop.index0 * 60 + 30 }}" y="{{ 144 - h }}" text-anchor="middle">{{ d.valeur }}</text>
+    <text x="{{ loop.index0 * 60 + 30 }}" y="168" text-anchor="middle">{{ d.libelle }}</text>
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro activites(liste) %}
+{% set noms = {'projet_cree':'a créé le projet','tache_creee':'a créé','tache_creee_api':"a créé par l'API",'tache_modifiee':'a modifié','tache_supprimee':'a supprimé','statut_modifie':'a déplacé','commentaire':'a commenté','membre_ajoute':'a invité','membre_retire':'a retiré','sprint_cree':'a créé le sprint','fichier_ajoute':'a joint'} %}
+<ul class="liste">
+{% for a in liste %}
+  <li>{% if a.acteur %}{{ avatar(a.acteur, true) }}{% endif %}
+    <div><strong>{{ a.acteur.nom if a.acteur else 'Système' }}</strong> {{ noms.get(a.action, a.action) }} « {{ a.detail }} »
+    <br><small>{{ a.cree_le.strftime('%d/%m/%Y %H:%M') }}</small></div></li>
+{% else %}<li class="doux">Aucune activité.</li>{% endfor %}
+</ul>
+{% endmacro %}

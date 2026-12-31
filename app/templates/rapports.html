@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block titre %}Rapports - TaskFlow{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>Rapports de productivité</h1><a class="bouton" href="{{ url_for('tableau.export_csv') }}">Exporter en CSV</a></div>
+<div class="carte table-defilante"><table>
+<tr><th>Projet</th><th>Tâches</th><th>Terminées</th><th>En retard</th><th>Avancement</th><th>Haute priorité</th><th>Heures (passées / estimées)</th></tr>
+{% for l in lignes %}<tr><td>{{ l.projet }}</td><td>{{ l.taches }}</td><td>{{ l.terminees }}</td><td>{{ l.en_retard }}</td><td>{{ l.avancement }} %</td><td>{{ l.haute_priorite }}</td><td>{{ l.heures_passees }} / {{ l.heures_estimees }}</td></tr>
+{% else %}<tr><td colspan="7" class="doux">Aucun projet.</td></tr>{% endfor %}
+</table></div><br>
+<div class="grille g2">
+  <section class="carte"><h2>Tâches terminées par semaine</h2>{{ m.histogramme(semaines) }}</section>
+  <section class="carte"><h2>Journal d'activité</h2>{{ m.activites(activites) }}</section>
+</div>
+{% endblock %}

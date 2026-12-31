@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block titre %}TaskFlow{% endblock %}</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+{% if current_user.is_authenticated %}
+{% set ep = request.endpoint or '' %}
+<header class="entete">
+  <div class="entete-ligne">
+    <a class="logo" href="{{ url_for('tableau.tableau_de_bord') }}">TaskFlow</a>
+    <form class="chercher" action="{{ url_for('tableau.recherche') }}" role="search">
+      <input name="q" placeholder="Rechercher une tâche" aria-label="Rechercher une tâche" style="margin:0"></form>
+    <span class="espace"></span>
+    <button type="button" class="secondaire" data-theme-toggle>Thème</button>
+    <a href="{{ url_for('compte.profil') }}"><span class="nom-utilisateur">{{ current_user.nom }}</span> <span class="avatar">{{ current_user.initiales }}</span></a>
+    <form method="post" action="{{ url_for('auth.deconnexion') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondaire">Quitter</button></form>
+  </div>
+  <nav class="menu" aria-label="Navigation principale">
+    <a class="{{ 'actif' if ep=='tableau.tableau_de_bord' }}" href="{{ url_for('tableau.tableau_de_bord') }}">Tableau de bord</a>
+    <a class="{{ 'actif' if ep.startswith(('projets.','taches.','sprints.')) }}" href="{{ url_for('projets.liste') }}">Projets</a>
+    <a class="{{ 'actif' if ep=='tableau.calendrier' }}" href="{{ url_for('tableau.calendrier') }}">Calendrier</a>
+    <a class="{{ 'actif' if ep=='tableau.rapports' }}" href="{{ url_for('tableau.rapports') }}">Rapports</a>
+    <a class="{{ 'actif' if ep=='tableau.notifications' }}" href="{{ url_for('tableau.notifications') }}">Notifications{% if nb_non_lues %} <span class="compte-nav">({{ nb_non_lues }})</span>{% endif %}</a>
+    {% if current_user.est_admin %}<a class="{{ 'actif' if ep.startswith('admin.') }}" href="{{ url_for('admin.index') }}">Administration</a>{% endif %}
+  </nav>
+</header>
+  <main>
+{% else %}
+<header class="entete"><div class="entete-ligne">
+    <a class="logo" href="{{ url_for('auth.accueil') }}">TaskFlow</a><span class="espace"></span>
+    <button type="button" class="secondaire" data-theme-toggle>Thème</button>
+    <a href="{{ url_for('auth.connexion') }}">Connexion</a>
+    <a class="bouton" href="{{ url_for('auth.inscription') }}">Créer un compte</a></div></header>
+  <main>
+{% endif %}
+  {% for categorie, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ categorie }}" role="alert">{{ message }}</p>
+  {% endfor %}
+  {% block contenu %}{% endblock %}
+  </main>
+</body>
+</html>

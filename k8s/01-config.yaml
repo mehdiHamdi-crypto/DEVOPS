@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskflow-config
+  namespace: taskflow
+data:
+  DONNEES_DEMO: "false"
+  REDIS_URL: redis://redis:6379/0
+  URL_APPLICATION: https://taskflow.exemple.ma
+  COOKIES_SECURISES: "true"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: taskflow-secret
+  namespace: taskflow
+type: Opaque
+stringData:
+  # Valeur d'exemple : créer le vrai secret avec kubectl create secret
+  SECRET_KEY: change-moi-en-production
+  POSTGRES_PASSWORD: change-moi
+  DATABASE_URL: postgresql://taskflow:change-moi@postgres:5432/taskflow

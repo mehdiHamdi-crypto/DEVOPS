@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}Notifications - TaskFlow{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>Notifications</h1><form method="post" action="{{ url_for('tableau.tout_lire') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondaire" type="submit">Tout marquer comme lu</button></form></div>
+<section class="carte"><ul class="liste">
+{% for n in notifications %}<li class="{{ 'non-lue' if not n.lue }}"><div><strong>{{ n.titre }}</strong><br>{{ n.message }}<br><small>{{ n.cree_le.strftime('%d/%m/%Y %H:%M') }}</small></div></li>
+{% else %}<li class="doux">Aucune notification.</li>{% endfor %}
+</ul></section>
+{% endblock %}

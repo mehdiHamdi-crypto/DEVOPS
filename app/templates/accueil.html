@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="hero">
+  <div><h1>Le tableau de travail de votre équipe</h1>
+    <p>Répartissez les tâches, planifiez vos sprints et voyez ce qui bloque avant l'échéance.</p>
+    <p><a class="bouton" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
+       <a class="bouton secondaire" href="{{ url_for('auth.connexion') }}">Se connecter</a></p></div>
+  <div aria-label="Exemple de tableau" role="img">
+    <h2>Exemple : une semaine de sprint</h2>
+    {% for priorite, titre, detail in [('haute','Configurer le pipeline','En cours, échéance vendredi'),('moyenne','Préparer la démonstration','À faire, bloquée par le pipeline'),('basse','Relire le rapport','À faire'),('moyenne','Écrire le Dockerfile','Terminée')] %}
+    <div class="carte-tache {{ priorite }}"><h3>{{ titre }}</h3><div class="meta">{{ detail }}</div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

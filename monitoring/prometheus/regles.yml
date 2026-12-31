@@ -1,0 +1,44 @@
+groups:
+  - name: taskflow
+    rules:
+      - alert: ApplicationIndisponible
+        expr: up{job="taskflow"} == 0
+        for: 15s
+        labels: {severity: critique}
+        annotations:
+          summary: "TaskFlow ne répond plus"
+          description: "Prometheus ne peut plus collecter /metrics."
+      - alert: BaseDeDonneesIndisponible
+        expr: taskflow_base_disponible == 0
+        for: 15s
+        labels: {severity: critique}
+        annotations:
+          summary: "PostgreSQL indisponible"
+      - alert: TauxErreursEleve
+        expr: |
+          sum(rate(taskflow_http_requetes_total{statut=~"5.."}[2m]))
+          / clamp_min(sum(rate(taskflow_http_requetes_total[2m])), 0.001) > 0.05
+        for: 1m
+        labels: {severity: avertissement}
+        annotations:
+          summary: "Plus de 5 % de réponses 5xx"
+      - alert: LatenceElevee
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(taskflow_http_duree_secondes_bucket[2m]))) > 1
+        for: 2m
+        labels: {severity: avertissement}
+        annotations:
+          summary: "Temps de réponse p95 supérieur à 1 seconde"
+      - alert: EchecsConnexionNombreux
+        expr: increase(taskflow_connexions_total{resultat="echouee"}[5m]) >= 5
+        for: 0s
+        labels: {severity: avertissement}
+        annotations:
+          summary: "5 échecs de connexion en 5 minutes"
+      - alert: TropDeTachesEnRetard
+        expr: sum(taskflow_taches_par_statut) > 0 and taskflow_taches_par_statut{statut="a_faire"} > 50
+        for: 10m
+        labels: {severity: avertissement}
+        annotations:
+          summary: "Plus de 50 tâches en attente"

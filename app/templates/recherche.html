@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titre %}Recherche - TaskFlow{% endblock %}
+{% block contenu %}
+<h1>Recherche</h1><br>
+<form class="filtres" method="get"><input name="q" value="{{ terme }}" placeholder="Mot-clé" aria-label="Mot-clé"><button type="submit">Rechercher</button></form>
+<section class="carte"><ul class="liste">
+{% for t in resultats %}<li><span class="pastille" style="background: {{ t.projet.couleur }}"></span><div><a href="{{ url_for('taches.detail', tache_id=t.id) }}">{{ t.titre }}</a><br><small>{{ t.projet.nom }}</small></div><span class="fin"><span class="badge {{ t.statut }}">{{ t.libelle_statut }}</span></span></li>
+{% else %}<li class="doux">{{ 'Aucun résultat pour « ' ~ terme ~ ' ».' if terme else 'Saisissez un mot-clé.' }}</li>{% endfor %}
+</ul></section>
+{% endblock %}
